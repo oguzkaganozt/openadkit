@@ -46,6 +46,13 @@ Open the [visualizer](index.md#open-the-visualizer). In RViz, set a goal with
 **2D Goal Pose**, then press **AUTO** in the **OperationMode** section of the
 AutowareStatePanel.
 
+## Vision Pilot
+
+[`kits/visionpilot-carla`](https://github.com/autowarefoundation/openadkit/tree/main/kits/visionpilot-carla)
+runs this deployment with Vision Pilot driving from the front camera: Vision
+Pilot publishes `/planning/trajectory`, and control and the vehicle interface
+follow it as they are.
+
 ## Stop and Recover
 
 Run `stop` also after a failed start, to release the GPU. If autonomous mode is
