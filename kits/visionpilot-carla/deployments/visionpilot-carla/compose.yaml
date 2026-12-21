@@ -1,0 +1,37 @@
+# Vision Pilot on CARLA simulation: Vision Pilot plans from the front camera
+# and publishes /planning/trajectory in the map frame (planning.output =
+# trajectory); Open AD Kit's control and vehicle containers follow it as they
+# are. Everything else is the base deployment's.
+include:
+  - ${OPENADKIT_BASE_DEPLOYMENT}/compose.yaml
+
+services:
+  # Autoware's planning stays out of the loop: Vision Pilot is the one source of
+  # /planning/trajectory. The service is kept, idle, so the services that start
+  # after it (control, the visualizer) keep their order.
+  planning:
+    command: sleep infinity
+
+  # The front camera, at the field of view Vision Pilot is built for.
+  carla-interface:
+    volumes:
+      - ./sensor_mapping.yaml:/autoware_config/sensor_mapping.yaml:ro
+
+  visionpilot:
+    image: ${VISIONPILOT_IMAGE:?set VISIONPILOT_IMAGE to a Vision Pilot image pinned by digest (name@sha256:...)}
+    container_name: autoware-visionpilot
+    network_mode: host
+    ipc: host
+    init: true
+    # The DDS settings of the base's Autoware services.
+    env_file:
+      - ${OPENADKIT_ROOT}/deployments/shared/runtime.env
+    volumes:
+      - ${OPENADKIT_ROOT}/deployments/shared/cyclonedds.xml:/etc/cyclonedds/cyclonedds.xml:ro
+      # The image reads config/<name> in its working directory first.
+      - ./vision_pilot.conf:/usr/share/visionpilot/config/vision_pilot.conf:ro
+      - ./vision_pilot_ros2.conf:/usr/share/visionpilot/config/vision_pilot_ros2.conf:ro
+    depends_on:
+      - localization
+      - carla-interface
+    restart: on-failure

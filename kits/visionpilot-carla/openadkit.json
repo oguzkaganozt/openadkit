@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 2,
+  "kind": "kit",
+  "extends": "../..",
+  "deployments": {
+    "visionpilot-carla": {
+      "base": "carla-simulation",
+      "description": "Vision Pilot drives CARLA from the front camera; Open AD Kit's control and vehicle interface follow its trajectory"
+    }
+  },
+  "externalImages": {}
+}
